@@ -1,0 +1,10 @@
+services:
+  cocitation:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "9092:5000" # ganti 9001 sesuai nomor urut mahasiswa (9002, 9003, ...)
+    environment:
+      - TZ=Asia/Jakarta
