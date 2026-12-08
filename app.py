@@ -1,7 +1,8 @@
 import os
 import traceback
-from flask import Flask, render_template, send_from_directory, redirect
+from flask import Flask, render_template, send_from_directory, redirect, request, url_for
 import pipeline
+import pagerank_pipeline
 
 app = Flask(__name__)
 RESULT = {}
@@ -20,7 +21,34 @@ def index():
 @app.route("/run")
 def rerun():
     RESULT.clear()
-    return redirect("/")
+    return redirect(url_for("index"))
+
+
+@app.route("/pagerank", methods=["GET", "POST"])
+def pagerank():
+    result = None
+    error = None
+    form_data = {"url": "", "max_pages": 200, "max_depth": 2}
+
+    if request.method == "POST":
+        form_data["url"] = request.form.get("url", "").strip()
+        try:
+            form_data["max_pages"] = int(request.form.get("max_pages", 200))
+            form_data["max_depth"] = int(request.form.get("max_depth", 2))
+            result = pagerank_pipeline.run_pagerank(
+                start_url=form_data["url"],
+                max_pages=form_data["max_pages"],
+                max_depth=form_data["max_depth"],
+            )
+        except Exception:
+            error = traceback.format_exc()
+
+    return render_template(
+        "pagerank.html",
+        result=result,
+        error=error,
+        form_data=form_data,
+    )
 
 
 @app.route("/output/<path:f>")

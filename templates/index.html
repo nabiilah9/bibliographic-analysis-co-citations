@@ -9,6 +9,12 @@
 @media (prefers-color-scheme: dark){:root{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--line:#2a2f3b;--accent:#818cf8;--warn:#fbbf24;--warnbg:#3b2f10}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.topnav{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topnav-in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:20px}
+.topnav-brand{font-weight:700;color:var(--accent);margin-right:auto}
+.topnav a{color:var(--muted);text-decoration:none;font-weight:600;padding:4px 2px;border-bottom:2px solid transparent}
+.topnav a:hover{color:var(--text)}
+.topnav a.on{color:var(--accent);border-bottom-color:var(--accent)}
 .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
 h1{margin:0 0 4px;font-size:1.7rem}
 .sub{margin:0 0 20px;color:var(--muted)}
@@ -56,11 +62,18 @@ details summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
+<nav class="topnav">
+  <div class="topnav-in">
+    <span class="topnav-brand">Web Mining App</span>
+    <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}on{% endif %}">Co-sitasi Referensi</a>
+    <a href="{{ url_for('pagerank') }}" class="{% if request.endpoint == 'pagerank' %}on{% endif %}">Web Crawling &amp; PageRank</a>
+  </div>
+</nav>
+
 <div class="wrap">
   <h1>Analisis Co-sitasi Referensi</h1>
   <p class="sub">Dua referensi dianggap terhubung bila muncul bersamaan di daftar pustaka paper yang sama.</p>
 
-  
   <div class="stats">
     <div class="stat"><b>{{ r.n_papers }}</b><span>file PDF ({{ r.n_papers_with_refs }} punya referensi terbaca)</span></div>
     <div class="stat"><b>{{ r.n_unique_refs }}</b><span>referensi unik</span></div>
@@ -142,7 +155,7 @@ function setSlider(){
   const s = $('#minw');
   if(view === 'co'){
     s.min = 1; s.max = maxW;
-    let w = 1; while(w < maxW && DATA.edges.filter(e => e.w >= w).length > 600) w++;  // jaga agar tetap ringan
+    let w = 1; while(w < maxW && DATA.edges.filter(e => e.w >= w).length > 600) w++;
     s.value = w; $('#minwLabel').textContent = 'Min. co-sitasi';
   } else {
     s.min = 2; s.max = maxCited; s.value = 2; $('#minwLabel').textContent = 'Min. dikutip oleh (paper)';
@@ -228,7 +241,7 @@ function focusNode(id){
 function showDetail(id){
   const d = $('#detail'); d.replaceChildren();
   const add = (tag, txt, cls) => { const e = document.createElement(tag); e.textContent = txt; if(cls) e.className = cls; d.appendChild(e); return e; };
-  const list = (items, linkId) => {
+  const list = (items) => {
     const ul = document.createElement('ul');
     items.forEach(it => {
       const li = document.createElement('li'); li.textContent = it.text;

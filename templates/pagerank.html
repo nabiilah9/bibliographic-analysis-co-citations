@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Crawling &amp; PageRank</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--accent:#4f46e5;--okbg:#ecfdf5;--ok:#065f46;--okline:#6ee7b7;--errbg:#fef2f2;--err:#991b1b;--errline:#fca5a5}
+  @media (prefers-color-scheme: dark){:root{--bg:#0f1117;--card:#181b24;--text:#e5e7eb;--muted:#9ca3af;--line:#2a2f3b;--accent:#818cf8;--okbg:#064e3b;--ok:#a7f3d0;--okline:#059669;--errbg:#450a0a;--err:#fecaca;--errline:#b91c1c}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .topnav{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .topnav-in{max-width:1240px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:20px}
+  .topnav-brand{font-weight:700;color:var(--accent);margin-right:auto}
+  .topnav a{color:var(--muted);text-decoration:none;font-weight:600;padding:4px 2px;border-bottom:2px solid transparent}
+  .topnav a:hover{color:var(--text)}
+  .topnav a.on{color:var(--accent);border-bottom-color:var(--accent)}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+  .form-grid{display:grid;grid-template-columns:3fr 1fr 1fr auto;gap:12px;align-items:end}
+  label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;color:var(--muted)}
+  input{width:100%;padding:9px 12px;border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;font-size:.95rem}
+  button{padding:10px 18px;background:var(--accent);color:#fff;border:0;border-radius:8px;font-weight:600;cursor:pointer}
+  button:hover{opacity:.9}
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+  .metric-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .metric-label{font-size:.8rem;color:var(--muted)}
+  .metric-val{font-size:1.5rem;font-weight:700;margin-top:4px}
+  .alert-ok{background:var(--okbg);border:1px solid var(--okline);color:var(--ok);padding:14px;border-radius:10px;margin-bottom:18px}
+  .alert-err{background:var(--errbg);border:1px solid var(--errline);color:var(--err);padding:14px;border-radius:10px;margin-bottom:18px;white-space:pre-wrap}
+  .downloads{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .btn-dl{display:inline-block;padding:7px 14px;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--text);text-decoration:none;font-size:.85rem;font-weight:600}
+  .btn-dl:hover{border-color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;background:var(--card);position:sticky;top:0}
+  .table-wrap{max-height:480px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
+  iframe.graph-frame{width:100%;height:820px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  @media (max-width:768px){.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <div class="topnav-in">
+    <span class="topnav-brand">Web Mining App</span>
+    <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}on{% endif %}">Co-sitasi Referensi</a>
+    <a href="{{ url_for('pagerank') }}" class="{% if request.endpoint == 'pagerank' %}on{% endif %}">Web Crawling &amp; PageRank</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="card">
+    <h2 style="margin-top:0;">Web Crawling &amp; Analisis PageRank</h2>
+    <form method="POST" action="{{ url_for('pagerank') }}" class="form-grid">
+      <div>
+        <label for="url">URL Seed Website</label>
+        <input id="url" type="text" name="url"
+               value="{{ form_data.url or 'https://id.wikipedia.org/wiki/PageRank' }}"
+               placeholder="https://contoh.com" required>
+      </div>
+      <div>
+        <label for="max_pages">Maks. Halaman</label>
+        <input id="max_pages" type="number" name="max_pages"
+               value="{{ form_data.max_pages or 200 }}" min="1" max="1000">
+      </div>
+      <div>
+        <label for="max_depth">Maks. Kedalaman</label>
+        <input id="max_depth" type="number" name="max_depth"
+               value="{{ form_data.max_depth or 2 }}" min="1" max="4">
+      </div>
+      <button type="submit">Mulai Analisis</button>
+    </form>
+  </div>
+
+  {% if error %}
+    <div class="alert-err"><strong>Proses gagal:</strong><br>{{ error }}</div>
+  {% endif %}
+
+  {% if result %}
+    <div class="metrics">
+      <div class="metric-box">
+        <div class="metric-label">Node (Domain)</div>
+        <div class="metric-val">{{ result.n_nodes }}</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Edge (Tautan)</div>
+        <div class="metric-val">{{ result.n_edges }}</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Halaman Di-crawl</div>
+        <div class="metric-val">{{ result.ok_pages }}/{{ result.total_pages }}</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Kepadatan Graph</div>
+        <div class="metric-val">{{ "%.4f"|format(result.density) }}</div>
+      </div>
+    </div>
+
+    {% if result.top_node %}
+      <div class="alert-ok">
+        <strong>Kesimpulan:</strong> Website paling berpengaruh adalah
+        <strong>{{ result.top_node["Node"] }}</strong>
+        (PageRank {{ "%.5f"|format(result.top_node["PageRank"]) }},
+        dirujuk oleh {{ result.top_node["In-degree"] }} website lain).
+      </div>
+    {% endif %}
+
+    {% if result.viewer_html %}
+      <div class="card">
+        <h3 style="margin-top:0;">Visualisasi Graph Interaktif</h3>
+        <iframe class="graph-frame" srcdoc="{{ result.viewer_html }}"></iframe>
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <h3 style="margin-top:0;">Tabel Peringkat &amp; Unduhan</h3>
+      <div class="downloads">
+        <a class="btn-dl" href="{{ url_for('out', f='pagerank_ranking.csv') }}" download>Unduh Ranking (CSV)</a>
+        <a class="btn-dl" href="{{ url_for('out', f='pagerank_edges.csv') }}" download>Unduh Edges (CSV)</a>
+        <a class="btn-dl" href="{{ url_for('out', f='pagerank_crawl_log.csv') }}" download>Unduh Crawl Log (CSV)</a>
+        <a class="btn-dl" href="{{ url_for('out', f='pagerank_graph.json') }}" download>Unduh Graph (JSON)</a>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Peringkat</th>
+              <th>Domain</th>
+              <th>PageRank</th>
+              <th>In-degree</th>
+              <th>Out-degree</th>
+              <th>Tautan Internal</th>
+              <th>Kedalaman</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in result.ranking %}
+              <tr>
+                <td>{{ row["Peringkat"] }}</td>
+                <td>{{ row["Node"] }}</td>
+                <td>{{ "%.6f"|format(row["PageRank"]) }}</td>
+                <td>{{ row["In-degree"] }}</td>
+                <td>{{ row["Out-degree"] }}</td>
+                <td>{{ row["Tautan internal"] }}</td>
+                <td>{{ row["Kedalaman"] }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+</div>
+</body>
+</html>

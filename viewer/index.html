@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Graph Explorer – PageRank</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">◉</span>
+      <div><h1>Web Graph Explorer</h1><div id="meta" class="sub">Belum ada data</div></div>
+    </div>
+    <div class="actions">
+      <input id="search" type="search" placeholder="Cari website lalu Enter…" autocomplete="off">
+      <button id="btn-open" class="btn">Buka graph.json</button>
+      <button id="btn-png" class="btn">Simpan PNG</button>
+      <button id="btn-theme" class="btn" title="Ganti tema">Tema</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar">
+      <section>
+        <h2>Ringkasan</h2>
+        <div class="stats">
+          <div><b id="st-nodes">0</b><span>Node tampil</span></div>
+          <div><b id="st-edges">0</b><span>Tautan</span></div>
+          <div><b id="st-comms">0</b><span>Komunitas</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Tampilan</h2>
+        <label class="ctl">Jumlah node teratas <output id="o-topn">300</output>
+          <input id="topn" type="range" min="10" max="300" step="10" value="300"></label>
+        <label class="ctl">Derajat minimum node <output id="o-mindeg">1</output>
+          <input id="mindeg" type="range" min="1" max="10" step="1" value="1"></label>
+        <div class="note-small" id="mindeg-note"></div>
+        <label class="ctl">Jarak antar node <output id="o-spacing">1.6×</output>
+          <input id="spacing" type="range" min="0.6" max="4" step="0.1" value="1.6"></label>
+        <label class="ctl">Ukuran node <output id="o-size">1.0×</output>
+          <input id="size" type="range" min="0.4" max="2.5" step="0.1" value="1"></label>
+        <label class="ctl">Kepekatan garis <output id="o-edge">35%</output>
+          <input id="edge" type="range" min="2" max="100" step="1" value="35"></label>
+        <label class="ctl">Kepadatan label <output id="o-label">banyak</output>
+          <input id="label" type="range" min="1" max="30" step="1" value="26"></label>
+        <label class="chk"><input id="hulls" type="checkbox" checked> Tampilkan area komunitas</label>
+        <label class="chk"><input id="arrows" type="checkbox"> Tampilkan panah arah tautan</label>
+        <label class="chk"><input id="follow" type="checkbox" checked> Node terhubung ikut bergerak saat digeser</label>
+        <div class="row">
+          <button id="btn-relayout" class="btn small">Susun ulang</button>
+          <button id="btn-fit" class="btn small">Pas layar</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Komunitas <small>(centang untuk menampilkan)</small></h2>
+        <div id="comm-list" class="comm-list"></div>
+      </section>
+
+      <section>
+        <h2>Peringkat PageRank</h2>
+        <ol id="rank-list" class="rank-list"></ol>
+      </section>
+    </aside>
+
+    <main id="stage">
+      <canvas id="canvas"></canvas>
+      <div id="tooltip" class="tooltip" hidden></div>
+      <div id="hint" class="hint">Seret node (tetangga ikut bergerak) · scroll untuk zoom · klik node untuk menyorot tetangganya · klik area kosong untuk reset</div>
+
+      <div id="detail" class="detail" hidden>
+        <button id="detail-close" class="x" aria-label="Tutup">×</button>
+        <div id="detail-body"></div>
+      </div>
+
+      <div id="empty" class="empty" hidden>
+        <div class="card">
+          <h2>Pilih file graph.json</h2>
+          <p>Seret file <code>graph.json</code> hasil notebook ke sini, atau klik tombol di bawah.</p>
+          <button id="btn-open2" class="btn primary">Pilih file…</button>
+          <p class="note" id="empty-note"></p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <script src="vendor/d3.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

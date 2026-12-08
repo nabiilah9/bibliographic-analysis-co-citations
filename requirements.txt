@@ -2,3 +2,9 @@ flask==3.0.3
 pymupdf==1.24.9
 networkx==3.3
 rapidfuzz==3.9.6
+pandas
+numpy
+plotly
+requests
+beautifulsoup4
+scipy
