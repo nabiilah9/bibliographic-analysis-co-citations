@@ -213,4 +213,6 @@ with tab_pr:
             ]:
                 fpath = OUT_DIR / fname
                 if fpath.exists():
-                    [invalid URL]_button(f"Unduh {fname}", [invalid URL]_bytes(), file_name=fname, mime="text/csv")
+                    with col:
+                        with open(fpath, "rb") as fh:
+                            st.download_button(f"Unduh {fname}", fh.read(), file_name=fname, mime="text/csv")
